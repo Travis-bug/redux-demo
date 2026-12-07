@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redux Concepts Demo (0–5)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <div>
+        <span class="eyebrow">Redux Architecture Demo</span>
+        <h1>Redux Core Concepts (0–5)</h1>
+        <p class="subtitle">
+          Interactive Counter &amp; Task Tracker demonstrating how <strong>State</strong>, <strong>Store</strong>,
+          <strong>Reducer</strong>, <strong>Action</strong>, <strong>Dispatch</strong>, and <strong>Subscribe</strong> work together.
+        </p>
+      </div>
+      <div class="flow-pills" aria-label="Redux Unidirectional Data Flow">
+        <span class="pill" data-concept="3">3 · Action</span>
+        <span class="arrow">→</span>
+        <span class="pill" data-concept="4">4 · Dispatch</span>
+        <span class="arrow">→</span>
+        <span class="pill" data-concept="1">1 · Store</span>
+        <span class="arrow">→</span>
+        <span class="pill" data-concept="2">2 · Reducer</span>
+        <span class="arrow">→</span>
+        <span class="pill" data-concept="0">0 · State</span>
+        <span class="arrow">→</span>
+        <span class="pill" data-concept="5">5 · Subscribe</span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- LEFT COLUMN: Interactive Application -->
+      <section class="column">
+        <div class="card">
+          <div class="card-header">
+            <h2>Focus Counter</h2>
+            <span class="badge">UI Component</span>
+          </div>
+          <div class="counter-display">
+            <div class="count-value" id="count-value">0</div>
+            <div class="count-meta">Step size: <strong id="step-display">1</strong></div>
+          </div>
+          <div class="counter-controls">
+            <button class="btn btn-secondary" id="btn-decrement">− Decrement</button>
+            <button class="btn btn-primary" id="btn-increment">+ Increment</button>
+            <button class="btn btn-ghost" id="btn-reset">Reset</button>
+          </div>
+          <div class="step-row">
+            <label for="step-select">Step:</label>
+            <div class="step-buttons" id="step-buttons">
+              <button class="btn btn-chip active" data-step="1">1</button>
+              <button class="btn btn-chip" data-step="5">5</button>
+              <button class="btn btn-chip" data-step="10">10</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Task Board</h2>
+            <div class="filter-group" id="filter-group">
+              <button class="btn btn-chip active" data-filter="ALL">All</button>
+              <button class="btn btn-chip" data-filter="ACTIVE">Active</button>
+              <button class="btn btn-chip" data-filter="DONE">Done</button>
+            </div>
+          </div>
+
+          <form class="task-form" id="task-form">
+            <input
+              type="text"
+              id="task-input"
+              placeholder="Add a new task (dispatches tasks/ADD)..."
+              autocomplete="off"
+            />
+            <button type="submit" class="btn btn-primary">Add Task</button>
+          </form>
+
+          <ul class="task-list" id="task-list"></ul>
+        </div>
+
+        <div class="card concept-card">
+          <div class="card-header">
+            <h2><span class="num-tag">3</span> Action &amp; <span class="num-tag">4</span> Dispatch</h2>
+            <span class="badge badge-purple">Last Action Object</span>
+          </div>
+          <p class="explain">
+            Every interaction builds a plain <strong>Action</strong> object and passes it to <code>store.dispatch(action)</code>.
+          </p>
+          <pre class="code-box" id="last-action-box">{}</pre>
+          <div class="dispatch-log-wrap">
+            <div class="subhead">Dispatch History (<span id="dispatch-count">0</span>)</div>
+            <ul class="log-list" id="dispatch-log"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Redux Internals Inspector -->
+      <section class="column">
+        <div class="card concept-card">
+          <div class="card-header">
+            <h2><span class="num-tag">0</span> State</h2>
+            <span class="badge badge-blue">store.getState()</span>
+          </div>
+          <p class="explain">
+            The single, immutable JavaScript object holding all application data. UI components read from it; they never mutate it directly.
+          </p>
+          <pre class="code-box state-box" id="state-json"></pre>
+        </div>
+
+        <div class="card concept-card">
+          <div class="card-header">
+            <h2><span class="num-tag">1</span> Store &amp; <span class="num-tag">2</span> Reducer</h2>
+            <span class="badge badge-teal" id="reducer-case-badge">@@redux/INIT</span>
+          </div>
+          <p class="explain">
+            The <strong>Store</strong> (<code>createStore(appReducer, initialState)</code>) passes the current state and action into the pure <strong>Reducer</strong> function <code>(state, action) =&gt; nextState</code>.
+          </p>
+          <div class="reducer-trace" id="reducer-trace">
+            Waiting for action...
+          </div>
+        </div>
+
+        <div class="card concept-card">
+          <div class="card-header">
+            <h2><span class="num-tag">5</span> Subscribe</h2>
+            <span class="badge badge-amber">store.subscribe(listener)</span>
+          </div>
+          <p class="explain">
+            Subscribers register callbacks with the store and run automatically after every dispatch. Toggle <code>unsubscribe()</code> below to see listeners stop receiving updates.
+          </p>
+
+          <div class="subscribers-grid">
+            <div class="sub-box active" id="sub-ui-box">
+              <div class="sub-box-head">
+                <strong>Subscriber 1: UI Renderer</strong>
+                <span class="status-dot on">Active</span>
+              </div>
+              <div class="sub-box-body">
+                Renders Counter &amp; Tasks · Updates: <strong id="sub-ui-count">0</strong>
+              </div>
+            </div>
+
+            <div class="sub-box active" id="sub-stats-box">
+              <div class="sub-box-head">
+                <strong>Subscriber 2: Stats Tracker</strong>
+                <button class="btn btn-xs" id="toggle-sub-stats">Unsubscribe</button>
+              </div>
+              <div class="sub-box-body" id="sub-stats-body">
+                Count: 0 | Done: 0/0 | Updates: 0
+              </div>
+            </div>
+
+            <div class="sub-box active" id="sub-audit-box">
+              <div class="sub-box-head">
+                <strong>Subscriber 3: Audit Listener</strong>
+                <button class="btn btn-xs" id="toggle-sub-audit">Unsubscribe</button>
+              </div>
+              <div class="sub-box-body">
+                <ul class="audit-list" id="sub-audit-list"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
